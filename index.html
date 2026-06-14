@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSN C++ — Belajar Kompetitif</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --bg4: #30363d;
+  --green: #3fb950;
+  --green-dim: #1a3a1f;
+  --green-glow: rgba(63,185,80,0.15);
+  --blue: #58a6ff;
+  --orange: #f78166;
+  --purple: #bc8cff;
+  --yellow: #e3b341;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --text3: #484f58;
+  --border: #30363d;
+  --sidebar-w: 260px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOP BAR */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 52px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+}
+.topbar-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 700;
+  color: var(--green);
+  display: flex; align-items: center; gap: 8px;
+  white-space: nowrap;
+}
+.topbar-logo span { color: var(--text2); font-weight: 400; }
+.topbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.badge-level {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  padding: 3px 10px; border-radius: 20px;
+  background: var(--green-dim); color: var(--green);
+  border: 1px solid var(--green);
+}
+.progress-wrap { display: flex; align-items: center; gap: 8px; }
+.progress-bar-outer {
+  width: 100px; height: 6px;
+  background: var(--bg4); border-radius: 3px; overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%; width: 0%;
+  background: var(--green); border-radius: 3px;
+  transition: width 0.4s;
+}
+.progress-text { font-size: 11px; color: var(--text2); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+/* LAYOUT */
+.layout { display: flex; padding-top: 52px; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: fixed; top: 52px; left: 0; bottom: 0;
+  overflow-y: auto; padding: 16px 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+  color: var(--text3); text-transform: uppercase;
+  padding: 8px 16px 4px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 16px; cursor: pointer;
+  font-size: 13px; color: var(--text2);
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+.sidebar-item:hover { background: var(--bg3); color: var(--text); }
+.sidebar-item.active {
+  background: var(--green-glow);
+  color: var(--green);
+  border-left-color: var(--green);
+}
+.sidebar-item .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bg4); flex-shrink: 0;
+  transition: background 0.2s;
+}
+.sidebar-item.done .dot { background: var(--green); }
+.sidebar-item.active .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.sidebar-item .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text3); margin-left: auto;
+}
+
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; max-width: 860px; padding: 40px 48px; }
+
+/* CONTENT SECTIONS */
+.content { display: none; }
+.content.active { display: block; }
+
+.chapter-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--green);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.chapter-title {
+  font-size: 28px; font-weight: 600;
+  line-height: 1.3; margin-bottom: 8px;
+}
+.chapter-desc {
+  font-size: 15px; color: var(--text2); line-height: 1.7;
+  margin-bottom: 32px; max-width: 600px;
+}
+.divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+/* SECTION HEADING */
+.sec-head {
+  font-size: 14px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+}
+.sec-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* CODE BLOCK */
+.code-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0 0 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.code-filename { font-size: 12px; color: var(--text2); }
+.code-dots { display: flex; gap: 5px; }
+.code-dots span {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.code-dots span:nth-child(1) { background: #ff5f57; }
+.code-dots span:nth-child(2) { background: #febc2e; }
+.code-dots span:nth-child(3) { background: #28c840; }
+.code-body { padding: 16px; overflow-x: auto; line-height: 1.7; }
+.code-body::-webkit-scrollbar { height: 4px; }
+.code-body::-webkit-scrollbar-track { background: transparent; }
+.code-body::-webkit-scrollbar-thumb { background: var(--bg4); }
+
+/* Syntax colors */
+.kw { color: #ff7b72; }
+.ty { color: #ffa657; }
+.fn { color: #d2a8ff; }
+.cm { color: #8b949e; }
+.st { color: #a5d6ff; }
+.nm { color: #79c0ff; }
+.op { color: #ff7b72; }
+.pp { color: #e3b341; }
+.id { color: var(--text); }
+
+/* PLAYGROUND */
+.playground {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.playground-top {
+  background: var(--bg3);
+  padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.playground-label { font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+.run-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 14px;
+  background: var(--green); color: #0d1117;
+  border: none; border-radius: 5px;
+  font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+  cursor: pointer; transition: all 0.15s;
+}
+.run-btn:hover { background: #4fc961; transform: translateY(-1px); }
+.run-btn:active { transform: scale(0.97); }
+.playground-editor {
+  width: 100%; min-height: 220px;
+  background: var(--bg2); color: var(--text);
+  border: none; outline: none; resize: vertical;
+  padding: 16px; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.7;
+  border-bottom: 1px solid var(--border);
+}
+.playground-output {
+  background: #090d12;
+  padding: 12px 16px; min-height: 70px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--green);
+  border-bottom: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+.output-label {
+  font-size: 10px; color: var(--text3); text-transform: uppercase;
+  letter-spacing: 0.08em; padding: 6px 16px;
+  background: var(--bg3);
+}
+
+/* QUIZ */
+.quiz-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 22px;
+  margin-bottom: 16px;
+}
+.quiz-q { font-size: 15px; margin-bottom: 16px; line-height: 1.6; }
+.quiz-q code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg3); padding: 1px 6px; border-radius: 4px;
+  font-size: 13px; color: var(--yellow);
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  padding: 10px 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; font-size: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  transition: all 0.15s; color: var(--text2);
+}
+.quiz-opt:hover { border-color: var(--blue); color: var(--text); }
+.quiz-opt.correct { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+.quiz-opt.wrong { border-color: var(--orange); background: rgba(247,129,102,0.1); color: var(--orange); }
+.quiz-feedback {
+  margin-top: 12px; padding: 10px 14px;
+  border-radius: 6px; font-size: 13px; display: none;
+}
+.quiz-feedback.ok { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); display: block; }
+.quiz-feedback.err { background: rgba(247,129,102,0.1); color: var(--orange); border: 1px solid var(--orange); display: block; }
+
+/* ALERT BOXES */
+.info-box {
+  border-left: 3px solid var(--blue);
+  background: rgba(88,166,255,0.05);
+  padding: 12px 16px; border-radius: 0 6px 6px 0;
+  margin: 16px 0; font-size: 14px; line-height: 1.7;
+  color: var(--text2);
+}
+.warn-box {
+  border-left: 3px solid var(--yellow);
+  background: rgba(227,179,65,0.05);
+  padding: 12px 16px; border-radius: 0 6px 6px 0;
+  margin: 16px 0; font-size: 14px; line-height: 1.7;
+  color: var(--text2);
+}
+.info-box strong, .warn-box strong { color: var(--text); }
+
+/* TABLE */
+.osn-table {
+  width: 100%; border-collapse: collapse;
+  margin: 0 0 24px; font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.osn-table th {
+  padding: 10px 14px; background: var(--bg3);
+  color: var(--text2); text-align: left; font-weight: 500;
+  border: 1px solid var(--border);
+}
+.osn-table td {
+  padding: 9px 14px; border: 1px solid var(--border);
+  color: var(--text2);
+}
+.osn-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.osn-table .green { color: var(--green); }
+.osn-table .red { color: var(--orange); }
+.osn-table .blue { color: var(--blue); }
+
+/* COMPLEXITY GRID */
+.complexity-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px; margin-bottom: 24px;
+}
+.comp-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 12px; text-align: center;
+}
+.comp-nota {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 700; margin-bottom: 4px;
+}
+.comp-n { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.comp-bar-wrap { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.comp-bar { height: 100%; border-radius: 2px; }
+.comp-desc { font-size: 11px; color: var(--text2); margin-top: 6px; }
+
+/* NAV BOTTOM */
+.nav-bottom {
+  display: flex; justify-content: space-between;
+  margin-top: 48px; padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.nav-btn {
+  padding: 9px 20px;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text2); border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-family: 'Inter', sans-serif;
+  transition: all 0.15s; display: flex; align-items: center; gap: 8px;
+}
+.nav-btn:hover { border-color: var(--green); color: var(--green); }
+.nav-btn.primary { background: var(--green); color: #0d1117; border-color: var(--green); font-weight: 600; }
+.nav-btn.primary:hover { background: #4fc961; }
+
+/* HERO */
+.hero {
+  padding: 40px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 20px;
+  background: var(--green-dim); border: 1px solid rgba(63,185,80,0.3);
+  font-size: 11px; color: var(--green); font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-size: 38px; font-weight: 700; line-height: 1.2;
+  margin-bottom: 16px;
+}
+.hero-title span { color: var(--green); }
+.hero-sub { font-size: 16px; color: var(--text2); line-height: 1.7; max-width: 520px; margin-bottom: 28px; }
+.hero-stats { display: flex; gap: 32px; }
+.hero-stat-val { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.hero-stat-val.g { color: var(--green); }
+.hero-stat-val.b { color: var(--blue); }
+.hero-stat-val.p { color: var(--purple); }
+.hero-stat-lbl { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; margin-top: 32px; }
+.topic-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 16px; cursor: pointer;
+  transition: all 0.2s;
+}
+.topic-card:hover { border-color: var(--green); transform: translateY(-2px); }
+.topic-card-icon { font-size: 24px; margin-bottom: 10px; }
+.topic-card-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.topic-card-sub { font-size: 12px; color: var(--text3); }
+
+p { font-size: 15px; line-height: 1.75; color: var(--text2); margin-bottom: 16px; }
+strong { color: var(--text); font-weight: 600; }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg3); padding: 1px 6px; border-radius: 4px;
+  font-size: 12.5px; color: var(--yellow);
+}
+
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: 24px 20px; }
+  .hero-title { font-size: 26px; }
+  .hero-stats { gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <span style="color:var(--green)">▶</span> OSN<span>/cpp</span>
+  </div>
+  <div class="topbar-right">
+    <div class="badge-level" id="lvlBadge">Pemula</div>
+    <div class="progress-wrap">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar"></div>
+      </div>
+      <span class="progress-text" id="progressText">0/7</span>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Mulai</div>
+    <div class="sidebar-item active" onclick="gotoChapter(0)" id="nav-0">
+      <span class="dot"></span> Beranda
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Dasar</div>
+    <div class="sidebar-item" onclick="gotoChapter(1)" id="nav-1">
+      <span class="dot"></span> Template & I/O Cepat <span class="num">01</span>
+    </div>
+    <div class="sidebar-item" onclick="gotoChapter(2)" id="nav-2">
+      <span class="dot"></span> STL Esensial <span class="num">02</span>
+    </div>
+    <div class="sidebar-item" onclick="gotoChapter(3)" id="nav-3">
+      <span class="dot"></span> Kompleksitas Waktu <span class="num">03</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Algoritma</div>
+    <div class="sidebar-item" onclick="gotoChapter(4)" id="nav-4">
+      <span class="dot"></span> Binary Search <span class="num">04</span>
+    </div>
+    <div class="sidebar-item" onclick="gotoChapter(5)" id="nav-5">
+      <span class="dot"></span> Graph (BFS & DFS) <span class="num">05</span>
+    </div>
+    <div class="sidebar-item" onclick="gotoChapter(6)" id="nav-6">
+      <span class="dot"></span> Dynamic Programming <span class="num">06</span>
+    </div>
+    <div class="sidebar-item" onclick="gotoChapter(7)" id="nav-7">
+      <span class="dot"></span> Latihan Soal <span class="num">✦</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ===== CH 0: HOME ===== -->
+<div class="content active" id="ch-0">
+  <div class="hero">
+    <div class="hero-tag">✦ Olimpiade Sains Nasional · Informatika</div>
+    <h1 class="hero-title">Kuasai C++<br><span>untuk OSN Informatika</span></h1>
+    <p class="hero-sub">Belajar dari template dasar hingga algoritma kompetitif: BFS, DFS, Binary Search, Dynamic Programming — semua dengan contoh kode interaktif.</p>
+    <div class="hero-stats">
+      <div><div class="hero-stat-val g">7</div><div class="hero-stat-lbl">Bab materi</div></div>
+      <div><div class="hero-stat-val b">20+</div><div class="hero-stat-lbl">Contoh kode</div></div>
+      <div><div class="hero-stat-val p">15+</div><div class="hero-stat-lbl">Soal latihan</div></div>
+    </div>
+  </div>
+
+  <div class="sec-head">Pilih topik</div>
+  <div class="topic-grid">
+    <div class="topic-card" onclick="gotoChapter(1)">
+      <div class="topic-card-icon">⚡</div>
+      <div class="topic-card-title">Template & I/O</div>
+      <div class="topic-card-sub">Fondasi setiap solusi</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(2)">
+      <div class="topic-card-icon">📦</div>
+      <div class="topic-card-title">STL Esensial</div>
+      <div class="topic-card-sub">vector, map, set, pq</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(3)">
+      <div class="topic-card-icon">⏱</div>
+      <div class="topic-card-title">Kompleksitas</div>
+      <div class="topic-card-sub">Big-O & estimasi waktu</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(4)">
+      <div class="topic-card-icon">🔍</div>
+      <div class="topic-card-title">Binary Search</div>
+      <div class="topic-card-sub">Search & binary on answer</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(5)">
+      <div class="topic-card-icon">🕸</div>
+      <div class="topic-card-title">Graph</div>
+      <div class="topic-card-sub">BFS, DFS, Dijkstra, DSU</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(6)">
+      <div class="topic-card-icon">🧩</div>
+      <div class="topic-card-title">Dynamic Programming</div>
+      <div class="topic-card-sub">DP klasik OSN</div>
+    </div>
+    <div class="topic-card" onclick="gotoChapter(7)">
+      <div class="topic-card-icon">🏆</div>
+      <div class="topic-card-title">Latihan Soal</div>
+      <div class="topic-card-sub">Quiz interaktif</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CH 1: TEMPLATE & IO ===== -->
+<div class="content" id="ch-1">
+  <div class="chapter-eyebrow">Bab 01 · Dasar</div>
+  <h1 class="chapter-title">Template & I/O Cepat</h1>
+  <p class="chapter-desc">Template yang benar adalah fondasi setiap solusi OSN. Pelajari kenapa setiap baris template ini penting dan bagaimana I/O cepat bisa menyelamatkan kamu dari TLE.</p>
+
+  <div class="sec-head">Template lengkap</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">template.cpp</span>
+    </div>
+    <div class="code-body"><span class="pp">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>       <span class="cm">// satu header untuk semua</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// ─── Alias tipe ───────────────────────────────────</span>
+<span class="kw">typedef</span> <span class="ty">long long</span>          ll;
+<span class="kw">typedef</span> pair&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt;      pii;
+<span class="kw">typedef</span> vector&lt;<span class="ty">int</span>&gt;        vi;
+<span class="kw">typedef</span> vector&lt;ll&gt;         vl;
+
+<span class="cm">// ─── Macro shortcut ───────────────────────────────</span>
+<span class="pp">#define</span> pb      push_back
+<span class="pp">#define</span> mp      make_pair
+<span class="pp">#define</span> fi      first
+<span class="pp">#define</span> se      second
+<span class="pp">#define</span> all(x)  x.begin(), x.end()
+<span class="pp">#define</span> sz(x)   (<span class="ty">int</span>)x.size()
+<span class="pp">#define</span> FOR(i,a,b) <span class="kw">for</span>(<span class="ty">int</span> i=a;i&lt;b;i++)
+
+<span class="cm">// ─── Konstanta ────────────────────────────────────</span>
+<span class="kw">const</span> <span class="ty">int</span>  INF  = <span class="nm">1e9</span>;
+<span class="kw">const</span> ll   LINF = <span class="nm">1e18</span>;
+<span class="kw">const</span> <span class="ty">int</span>  MOD  = <span class="nm">1e9</span> + <span class="nm">7</span>;
+
+<span class="cm">// ─── Debug (hapus sebelum submit!) ───────────────</span>
+<span class="pp">#ifdef LOCAL</span>
+<span class="pp">#define</span> dbg(x) cerr &lt;&lt; <span class="nm">#x</span> &lt;&lt; <span class="st">" = "</span> &lt;&lt; (x) &lt;&lt; <span class="st">'\n'</span>
+<span class="pp">#else</span>
+<span class="pp">#define</span> dbg(x)
+<span class="pp">#endif</span>
+
+<span class="kw">void</span> <span class="fn">solve</span>() {
+    <span class="cm">// solusi kamu di sini</span>
+}
+
+<span class="ty">int</span> <span class="fn">main</span>() {
+    ios_base::<span class="fn">sync_with_stdio</span>(<span class="kw">false</span>);
+    cin.<span class="fn">tie</span>(<span class="kw">NULL</span>);
+
+    <span class="ty">int</span> t = <span class="nm">1</span>;
+    <span class="cm">// cin &gt;&gt; t;  ← uncomment untuk multi-testcase</span>
+    <span class="kw">while</span> (t--) <span class="fn">solve</span>();
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</div>
+  </div>
+
+  <div class="info-box">
+    <strong>Kenapa <code>bits/stdc++.h</code>?</strong> Header ini menginclude semua header standar C++ sekaligus. Di kompetisi, ini menghemat waktu dan dijamin tersedia di semua judge OSN/ICPC.
+  </div>
+
+  <div class="sec-head">I/O Cepat — wajib setiap soal</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">io_tips.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// ✓ WAJIB di main() sebelum apapun</span>
+ios_base::<span class="fn">sync_with_stdio</span>(<span class="kw">false</span>);
+cin.<span class="fn">tie</span>(<span class="kw">NULL</span>);
+
+<span class="cm">// ✓ Gunakan '\n' bukan endl (10x lebih cepat)</span>
+cout &lt;&lt; ans &lt;&lt; <span class="st">'\n'</span>;   <span class="cm">// ✓ cepat</span>
+cout &lt;&lt; ans &lt;&lt; endl;    <span class="cm">// ✗ lambat — ada flush!</span>
+
+<span class="cm">// ✓ Baca array dengan range-for</span>
+<span class="ty">int</span> n; cin &gt;&gt; n;
+vector&lt;<span class="ty">int</span>&gt; a(n);
+<span class="kw">for</span> (<span class="kw">auto</span> &x : a) cin &gt;&gt; x;
+
+<span class="cm">// ✓ Baca grid karakter</span>
+<span class="ty">int</span> r, c; cin &gt;&gt; r &gt;&gt; c;
+vector&lt;string&gt; g(r);
+<span class="kw">for</span> (<span class="kw">auto</span> &row : g) cin &gt;&gt; row;
+<span class="cm">// akses: g[i][j]</span>
+
+<span class="cm">// ✓ File I/O (jika soal minta file)</span>
+<span class="fn">freopen</span>(<span class="st">"input.txt"</span>, <span class="st">"r"</span>, stdin);
+<span class="fn">freopen</span>(<span class="st">"output.txt"</span>, <span class="st">"w"</span>, stdout);</div>
+  </div>
+
+  <div class="warn-box">
+    <strong>Jangan campurkan scanf/printf dan cin/cout</strong> dalam satu program setelah memakai <code>sync_with_stdio(false)</code> — hasilnya tidak terduga.
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(0)">← Beranda</button>
+    <button class="nav-btn primary" onclick="gotoChapter(2)">STL Esensial →</button>
+  </div>
+</div>
+
+<!-- ===== CH 2: STL ===== -->
+<div class="content" id="ch-2">
+  <div class="chapter-eyebrow">Bab 02 · Dasar</div>
+  <h1 class="chapter-title">STL Esensial</h1>
+  <p class="chapter-desc">Standard Template Library adalah senjata utama di kompetisi. Pelajari struktur data dan algoritma bawaan C++ yang paling sering dipakai di OSN.</p>
+
+  <div class="sec-head">vector & sort</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">vector_sort.cpp</span>
+    </div>
+    <div class="code-body">vector&lt;<span class="ty">int</span>&gt; v = {<span class="nm">5</span>, <span class="nm">2</span>, <span class="nm">8</span>, <span class="nm">1</span>, <span class="nm">9</span>};
+
+<span class="fn">sort</span>(<span class="fn">all</span>(v));                   <span class="cm">// ascending</span>
+<span class="fn">sort</span>(v.<span class="fn">rbegin</span>(), v.<span class="fn">rend</span>());    <span class="cm">// descending</span>
+<span class="fn">sort</span>(<span class="fn">all</span>(v), [](<span class="ty">int</span> a, <span class="ty">int</span> b){ <span class="kw">return</span> a &gt; b; }); <span class="cm">// custom</span>
+
+<span class="ty">int</span> mx = *<span class="fn">max_element</span>(<span class="fn">all</span>(v));
+<span class="ty">int</span> mn = *<span class="fn">min_element</span>(<span class="fn">all</span>(v));
+ll  s  = <span class="fn">accumulate</span>(<span class="fn">all</span>(v), <span class="nm">0LL</span>);
+<span class="fn">reverse</span>(<span class="fn">all</span>(v));
+
+<span class="cm">// Hapus duplikat</span>
+<span class="fn">sort</span>(<span class="fn">all</span>(v));
+v.<span class="fn">erase</span>(<span class="fn">unique</span>(<span class="fn">all</span>(v)), v.<span class="fn">end</span>());
+
+<span class="cm">// Binary search (harus terurut)</span>
+<span class="kw">auto</span> it1 = <span class="fn">lower_bound</span>(<span class="fn">all</span>(v), x); <span class="cm">// iterator ke elemen >= x</span>
+<span class="kw">auto</span> it2 = <span class="fn">upper_bound</span>(<span class="fn">all</span>(v), x); <span class="cm">// iterator ke elemen > x</span>
+<span class="ty">int</span>  idx = it1 - v.<span class="fn">begin</span>();         <span class="cm">// index-nya</span></div>
+  </div>
+
+  <div class="sec-head">map & set</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">map_set.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// ─── map: key-value terurut, O(log n) ───────────</span>
+map&lt;string, <span class="ty">int</span>&gt; freq;
+freq[<span class="st">"apel"</span>]++;
+<span class="kw">if</span> (freq.<span class="fn">count</span>(<span class="st">"apel"</span>)) cout &lt;&lt; freq[<span class="st">"apel"</span>];
+<span class="kw">for</span> (<span class="kw">auto</span> &[k, v] : freq) cout &lt;&lt; k &lt;&lt; <span class="st">": "</span> &lt;&lt; v &lt;&lt; <span class="st">'\n'</span>;
+freq.<span class="fn">erase</span>(<span class="st">"apel"</span>);
+
+<span class="cm">// unordered_map: O(1) rata-rata, lebih cepat</span>
+unordered_map&lt;<span class="ty">int</span>,<span class="ty">int</span>&gt; ump;
+
+<span class="cm">// ─── set: elemen unik terurut, O(log n) ─────────</span>
+set&lt;<span class="ty">int</span>&gt; st;
+st.<span class="fn">insert</span>(<span class="nm">5</span>); st.<span class="fn">erase</span>(<span class="nm">5</span>);
+<span class="kw">if</span> (st.<span class="fn">count</span>(<span class="nm">5</span>)) cout &lt;&lt; <span class="st">"ada!"</span>;
+<span class="kw">auto</span> it = st.<span class="fn">lower_bound</span>(<span class="nm">3</span>); <span class="cm">// elemen >= 3</span>
+
+<span class="cm">// multiset: izinkan duplikat</span>
+multiset&lt;<span class="ty">int</span>&gt; ms;
+ms.<span class="fn">erase</span>(ms.<span class="fn">find</span>(x)); <span class="cm">// hapus SATU elemen x</span>
+ms.<span class="fn">erase</span>(x);           <span class="cm">// hapus SEMUA elemen x</span></div>
+  </div>
+
+  <div class="sec-head">priority_queue & deque</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">pq_deque.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// Max-heap (default) — top() = elemen terbesar</span>
+priority_queue&lt;<span class="ty">int</span>&gt; maxpq;
+
+<span class="cm">// Min-heap — top() = elemen terkecil</span>
+priority_queue&lt;<span class="ty">int</span>, vector&lt;<span class="ty">int</span>&gt;, greater&lt;<span class="ty">int</span>&gt;&gt; minpq;
+
+<span class="cm">// Pair heap (sortir berdasar first, lalu second)</span>
+priority_queue&lt;pii, vector&lt;pii&gt;, greater&lt;pii&gt;&gt; dijkpq;
+
+maxpq.<span class="fn">push</span>(<span class="nm">10</span>);
+cout &lt;&lt; maxpq.<span class="fn">top</span>();  <span class="cm">// 10</span>
+maxpq.<span class="fn">pop</span>();
+
+<span class="cm">// ─── deque: insert/delete O(1) di kedua ujung ──</span>
+deque&lt;<span class="ty">int</span>&gt; dq;
+dq.<span class="fn">push_front</span>(<span class="nm">1</span>); dq.<span class="fn">push_back</span>(<span class="nm">2</span>);
+dq.<span class="fn">pop_front</span>();   dq.<span class="fn">pop_back</span>();</div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(1)">← Template & I/O</button>
+    <button class="nav-btn primary" onclick="gotoChapter(3)">Kompleksitas →</button>
+  </div>
+</div>
+
+<!-- ===== CH 3: KOMPLEKSITAS ===== -->
+<div class="content" id="ch-3">
+  <div class="chapter-eyebrow">Bab 03 · Dasar</div>
+  <h1 class="chapter-title">Kompleksitas Waktu</h1>
+  <p class="chapter-desc">Sebelum menulis kode, estimasi apakah solusimu akan TLE. Komputer OSN menjalankan sekitar 10⁸ operasi per detik.</p>
+
+  <div class="sec-head">Tabel referensi cepat</div>
+  <div class="complexity-grid">
+    <div class="comp-card">
+      <div class="comp-nota" style="color:var(--green)">O(1)</div>
+      <div class="comp-n">n = ∞</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:5%;background:var(--green)"></div></div>
+      <div class="comp-desc">Konstanta — ideal</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:var(--green)">O(log n)</div>
+      <div class="comp-n">n = 10⁹ → 30 op</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:12%;background:var(--green)"></div></div>
+      <div class="comp-desc">Binary search, pow</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:#4fc961">O(n)</div>
+      <div class="comp-n">n = 10⁸ → aman</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:25%;background:#4fc961"></div></div>
+      <div class="comp-desc">Linear scan</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:var(--blue)">O(n log n)</div>
+      <div class="comp-n">n = 10⁶ → aman</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:40%;background:var(--blue)"></div></div>
+      <div class="comp-desc">Sort, segment tree</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:var(--yellow)">O(n²)</div>
+      <div class="comp-n">n = 10⁴ → aman</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:65%;background:var(--yellow)"></div></div>
+      <div class="comp-desc">DP 2D kecil</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:var(--orange)">O(n³)</div>
+      <div class="comp-n">n = 500 → aman</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:82%;background:var(--orange)"></div></div>
+      <div class="comp-desc">Floyd-Warshall</div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-nota" style="color:#ff5f57">O(2ⁿ)</div>
+      <div class="comp-n">n = 20 → aman</div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:95%;background:#ff5f57"></div></div>
+      <div class="comp-desc">Bitmask DP</div>
+    </div>
+  </div>
+
+  <div class="sec-head">Batasan n → pilihan algoritma</div>
+  <table class="osn-table">
+    <tr><th>Batasan n</th><th>O() yang aman</th><th>Contoh algoritma</th></tr>
+    <tr><td class="green">n ≤ 10</td><td>O(n!) atau O(2ⁿ)</td><td>Brute force, permutasi</td></tr>
+    <tr><td class="green">n ≤ 20</td><td>O(2ⁿ)</td><td>Bitmask DP, meet in middle</td></tr>
+    <tr><td class="blue">n ≤ 500</td><td>O(n³)</td><td>Floyd-Warshall, DP O(n³)</td></tr>
+    <tr><td class="blue">n ≤ 5.000</td><td>O(n²)</td><td>Insertion sort, DP O(n²)</td></tr>
+    <tr><td class="blue">n ≤ 10⁵</td><td>O(n log n)</td><td>Sort, BFS/DFS, Dijkstra</td></tr>
+    <tr><td class="blue">n ≤ 10⁶</td><td>O(n) atau O(n log n)</td><td>Prefix sum, sieve</td></tr>
+    <tr><td class="red">n ≤ 10⁹</td><td>O(log n) atau O(√n)</td><td>Binary search, matematika</td></tr>
+  </table>
+
+  <div class="info-box">
+    <strong>Tips cepat:</strong> Hitung perkiraan operasi = n × kompleksitas, lalu bandingkan dengan 10⁸. Kalau jauh di atas itu → solusimu kemungkinan TLE, cari pendekatan yang lebih efisien.
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(2)">← STL Esensial</button>
+    <button class="nav-btn primary" onclick="gotoChapter(4)">Binary Search →</button>
+  </div>
+</div>
+
+<!-- ===== CH 4: BINARY SEARCH ===== -->
+<div class="content" id="ch-4">
+  <div class="chapter-eyebrow">Bab 04 · Algoritma</div>
+  <h1 class="chapter-title">Binary Search</h1>
+  <p class="chapter-desc">Binary search bukan hanya mencari elemen di array — teknik "binary search on answer" bisa mengubah soal O(n²) menjadi O(n log n).</p>
+
+  <div class="sec-head">Binary search klasik</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">bsearch_classic.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// Cari x di array terurut a[0..n-1]</span>
+<span class="ty">int</span> lo = <span class="nm">0</span>, hi = n - <span class="nm">1</span>;
+<span class="kw">while</span> (lo &lt;= hi) {
+    <span class="ty">int</span> mid = lo + (hi - lo) / <span class="nm">2</span>; <span class="cm">// hindari overflow!</span>
+    <span class="kw">if</span> (a[mid] == x)      <span class="kw">return</span> mid;
+    <span class="kw">else if</span> (a[mid] &lt; x)  lo = mid + <span class="nm">1</span>;
+    <span class="kw">else</span>                   hi = mid - <span class="nm">1</span>;
+}
+<span class="kw">return</span> -<span class="nm">1</span>; <span class="cm">// tidak ditemukan</span>
+
+<span class="cm">// Atau pakai STL (array harus terurut):</span>
+<span class="fn">sort</span>(<span class="fn">all</span>(a));
+<span class="ty">bool</span> ada = <span class="fn">binary_search</span>(<span class="fn">all</span>(a), x);
+<span class="kw">auto</span> pos = <span class="fn">lower_bound</span>(<span class="fn">all</span>(a), x); <span class="cm">// iterator ke x atau &gt;x</span></div>
+  </div>
+
+  <div class="sec-head">Binary search on answer — pola penting</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">bsearch_answer.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// Pola: cari nilai minimum yang memenuhi kondisi check(x)</span>
+<span class="cm">// check(x) harus monoton: false false ... false TRUE TRUE TRUE</span>
+
+<span class="kw">auto</span> <span class="fn">check</span> = [&](ll mid) -&gt; <span class="ty">bool</span> {
+    <span class="cm">// return true jika nilai 'mid' memenuhi syarat soal</span>
+    <span class="cm">// contoh: bisa membagi array jadi k bagian dengan sum &lt;= mid?</span>
+    ll sum = <span class="nm">0</span>; <span class="ty">int</span> cnt = <span class="nm">1</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> x : a) {
+        <span class="kw">if</span> (sum + x &gt; mid) { sum = <span class="nm">0</span>; cnt++; }
+        sum += x;
+    }
+    <span class="kw">return</span> cnt &lt;= k;
+};
+
+ll lo = *<span class="fn">max_element</span>(<span class="fn">all</span>(a));  <span class="cm">// batas bawah: maks elemen</span>
+ll hi = <span class="fn">accumulate</span>(<span class="fn">all</span>(a), <span class="nm">0LL</span>); <span class="cm">// batas atas: total sum</span>
+
+<span class="kw">while</span> (lo &lt; hi) {
+    ll mid = lo + (hi - lo) / <span class="nm">2</span>;
+    <span class="kw">if</span> (<span class="fn">check</span>(mid)) hi = mid;
+    <span class="kw">else</span>            lo = mid + <span class="nm">1</span>;
+}
+cout &lt;&lt; lo &lt;&lt; <span class="st">'\n'</span>; <span class="cm">// jawaban minimum</span></div>
+  </div>
+
+  <div class="info-box">
+    <strong>Kapan pakai binary search on answer?</strong> Ketika soal bertanya "nilai minimum X sehingga kondisi Y terpenuhi" atau "berapa panjang minimum..." — hampir selalu bisa di-binary search, asal fungsi check-nya monoton.
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(3)">← Kompleksitas</button>
+    <button class="nav-btn primary" onclick="gotoChapter(5)">Graph →</button>
+  </div>
+</div>
+
+<!-- ===== CH 5: GRAPH ===== -->
+<div class="content" id="ch-5">
+  <div class="chapter-eyebrow">Bab 05 · Algoritma</div>
+  <h1 class="chapter-title">Graph — BFS, DFS, Dijkstra, DSU</h1>
+  <p class="chapter-desc">Graph adalah topik terbesar di OSN Informatika. Kuasai empat algoritma ini dan kamu sudah siap menghadapi mayoritas soal graph.</p>
+
+  <div class="sec-head">Representasi graph</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">graph_repr.cpp</span>
+    </div>
+    <div class="code-body"><span class="ty">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+
+<span class="cm">// Adjacency list — SELALU pakai ini di kompetisi</span>
+vector&lt;vector&lt;<span class="ty">int</span>&gt;&gt;  adj(n+<span class="nm">1</span>);       <span class="cm">// unweighted</span>
+vector&lt;vector&lt;pii&gt;&gt;   wadj(n+<span class="nm">1</span>);      <span class="cm">// weighted {node, bobot}</span>
+
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+    <span class="ty">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+    adj[u].<span class="fn">pb</span>(v);
+    adj[v].<span class="fn">pb</span>(u); <span class="cm">// hapus baris ini jika directed</span>
+}
+
+<span class="cm">// Weighted</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; m; i++) {
+    <span class="ty">int</span> u, v, w; cin &gt;&gt; u &gt;&gt; v &gt;&gt; w;
+    wadj[u].<span class="fn">pb</span>({v, w});
+    wadj[v].<span class="fn">pb</span>({u, w});
+}</div>
+  </div>
+
+  <div class="sec-head">BFS — jarak terpendek (unweighted)</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">bfs.cpp</span>
+    </div>
+    <div class="code-body">vector&lt;<span class="ty">int</span>&gt; dist(n+<span class="nm">1</span>, -<span class="nm">1</span>);
+queue&lt;<span class="ty">int</span>&gt; q;
+dist[<span class="nm">1</span>] = <span class="nm">0</span>; q.<span class="fn">push</span>(<span class="nm">1</span>);
+
+<span class="kw">while</span> (!q.<span class="fn">empty</span>()) {
+    <span class="ty">int</span> u = q.<span class="fn">front</span>(); q.<span class="fn">pop</span>();
+    <span class="kw">for</span> (<span class="ty">int</span> v : adj[u]) {
+        <span class="kw">if</span> (dist[v] == -<span class="nm">1</span>) {
+            dist[v] = dist[u] + <span class="nm">1</span>;
+            q.<span class="fn">push</span>(v);
+        }
+    }
+}
+<span class="cm">// dist[x] = jarak terpendek dari node 1 ke x</span>
+<span class="cm">// dist[x] == -1 berarti tidak terjangkau</span></div>
+  </div>
+
+  <div class="sec-head">DFS — rekursif & iteratif</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">dfs.cpp</span>
+    </div>
+    <div class="code-body">vector&lt;<span class="ty">bool</span>&gt; vis(n+<span class="nm">1</span>, <span class="kw">false</span>);
+
+<span class="cm">// Rekursif (hati-hati stack overflow untuk n besar)</span>
+function&lt;<span class="ty">void</span>(<span class="ty">int</span>)&gt; dfs = [&](<span class="ty">int</span> u) {
+    vis[u] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="ty">int</span> v : adj[u])
+        <span class="kw">if</span> (!vis[v]) <span class="fn">dfs</span>(v);
+};
+
+<span class="cm">// Iteratif (lebih aman untuk n besar)</span>
+<span class="kw">auto</span> <span class="fn">dfs_iter</span> = [&](<span class="ty">int</span> src) {
+    stack&lt;<span class="ty">int</span>&gt; st;
+    st.<span class="fn">push</span>(src); vis[src] = <span class="kw">true</span>;
+    <span class="kw">while</span> (!st.<span class="fn">empty</span>()) {
+        <span class="ty">int</span> u = st.<span class="fn">top</span>(); st.<span class="fn">pop</span>();
+        <span class="kw">for</span> (<span class="ty">int</span> v : adj[u])
+            <span class="kw">if</span> (!vis[v]) { vis[v] = <span class="kw">true</span>; st.<span class="fn">push</span>(v); }
+    }
+};
+
+<span class="cm">// Hitung komponen terhubung</span>
+<span class="ty">int</span> comp = <span class="nm">0</span>;
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt;= n; i++)
+    <span class="kw">if</span> (!vis[i]) { <span class="fn">dfs</span>(i); comp++; }</div>
+  </div>
+
+  <div class="sec-head">Dijkstra & DSU</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">dijkstra_dsu.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// ─── Dijkstra — jarak terpendek weighted ────────</span>
+vector&lt;ll&gt; d(n+<span class="nm">1</span>, LINF);
+priority_queue&lt;pii, vector&lt;pii&gt;, greater&lt;pii&gt;&gt; pq;
+d[<span class="nm">1</span>] = <span class="nm">0</span>; pq.<span class="fn">push</span>({<span class="nm">0</span>, <span class="nm">1</span>});
+
+<span class="kw">while</span> (!pq.<span class="fn">empty</span>()) {
+    <span class="kw">auto</span> [du, u] = pq.<span class="fn">top</span>(); pq.<span class="fn">pop</span>();
+    <span class="kw">if</span> (du &gt; d[u]) <span class="kw">continue</span>; <span class="cm">// skip jika sudah diproses</span>
+    <span class="kw">for</span> (<span class="kw">auto</span> [v, w] : wadj[u])
+        <span class="kw">if</span> (d[u] + w &lt; d[v]) { d[v] = d[u]+w; pq.<span class="fn">push</span>({d[v], v}); }
+}
+
+<span class="cm">// ─── DSU (Union Find) — komponen, MST ───────────</span>
+vector&lt;<span class="ty">int</span>&gt; par(n+<span class="nm">1</span>), rnk(n+<span class="nm">1</span>, <span class="nm">0</span>);
+<span class="fn">iota</span>(<span class="fn">all</span>(par), <span class="nm">0</span>);
+
+function&lt;<span class="ty">int</span>(<span class="ty">int</span>)&gt; find = [&](<span class="ty">int</span> x) -&gt; <span class="ty">int</span> {
+    <span class="kw">return</span> par[x] == x ? x : par[x] = <span class="fn">find</span>(par[x]);
+};
+<span class="kw">auto</span> unite = [&](<span class="ty">int</span> a, <span class="ty">int</span> b) -&gt; <span class="ty">bool</span> {
+    a = <span class="fn">find</span>(a); b = <span class="fn">find</span>(b);
+    <span class="kw">if</span> (a == b) <span class="kw">return false</span>;
+    <span class="kw">if</span> (rnk[a] &lt; rnk[b]) swap(a, b);
+    par[b] = a; <span class="kw">if</span> (rnk[a] == rnk[b]) rnk[a]++;
+    <span class="kw">return true</span>;
+};</div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(4)">← Binary Search</button>
+    <button class="nav-btn primary" onclick="gotoChapter(6)">Dynamic Programming →</button>
+  </div>
+</div>
+
+<!-- ===== CH 6: DP ===== -->
+<div class="content" id="ch-6">
+  <div class="chapter-eyebrow">Bab 06 · Algoritma</div>
+  <h1 class="chapter-title">Dynamic Programming</h1>
+  <p class="chapter-desc">DP adalah inti dari mayoritas soal OSN tingkat lanjut. Pelajari empat pola DP klasik yang paling sering keluar.</p>
+
+  <div class="sec-head">Knapsack 0/1</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">knapsack.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// n barang, kapasitas W
+// w[i] = berat, v[i] = nilai
+// dp[j] = nilai maksimum dengan kapasitas j</span>
+vector&lt;<span class="ty">int</span>&gt; dp(W+<span class="nm">1</span>, <span class="nm">0</span>);
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+    <span class="kw">for</span> (<span class="ty">int</span> j = W; j &gt;= w[i]; j--) <span class="cm">// mundur!</span>
+        dp[j] = max(dp[j], dp[j - w[i]] + v[i]);
+cout &lt;&lt; dp[W];</div>
+  </div>
+
+  <div class="sec-head">Longest Increasing Subsequence (LIS)</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">lis.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// O(n log n) — penting untuk n besar</span>
+vector&lt;<span class="ty">int</span>&gt; lis;
+<span class="kw">for</span> (<span class="ty">int</span> x : a) {
+    <span class="kw">auto</span> it = <span class="fn">lower_bound</span>(<span class="fn">all</span>(lis), x);
+    <span class="kw">if</span> (it == lis.<span class="fn">end</span>()) lis.<span class="fn">pb</span>(x);
+    <span class="kw">else</span> *it = x;
+}
+cout &lt;&lt; <span class="fn">sz</span>(lis); <span class="cm">// panjang LIS</span>
+
+<span class="cm">// O(n²) — lebih mudah dipahami</span>
+vector&lt;<span class="ty">int</span>&gt; dp(n, <span class="nm">1</span>);
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt; n; i++)
+    <span class="kw">for</span> (<span class="ty">int</span> j = <span class="nm">0</span>; j &lt; i; j++)
+        <span class="kw">if</span> (a[j] &lt; a[i]) dp[i] = max(dp[i], dp[j]+<span class="nm">1</span>);
+cout &lt;&lt; *<span class="fn">max_element</span>(<span class="fn">all</span>(dp));</div>
+  </div>
+
+  <div class="sec-head">Prefix Sum 1D & 2D</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">prefix_sum.cpp</span>
+    </div>
+    <div class="code-body"><span class="cm">// 1D prefix sum</span>
+vector&lt;ll&gt; pre(n+<span class="nm">1</span>, <span class="nm">0</span>);
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt;= n; i++) pre[i] = pre[i-<span class="nm">1</span>] + a[i];
+<span class="kw">auto</span> <span class="fn">qsum</span> = [&](<span class="ty">int</span> l, <span class="ty">int</span> r){ <span class="kw">return</span> pre[r] - pre[l-<span class="nm">1</span>]; };
+
+<span class="cm">// 2D prefix sum (untuk soal grid)</span>
+<span class="ty">int</span> pre2[N][N] = {};
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt;= r; i++)
+    <span class="kw">for</span> (<span class="ty">int</span> j = <span class="nm">1</span>; j &lt;= c; j++)
+        pre2[i][j] = g[i][j] + pre2[i-<span class="nm">1</span>][j] + pre2[i][j-<span class="nm">1</span>] - pre2[i-<span class="nm">1</span>][j-<span class="nm">1</span>];
+
+<span class="cm">// sum subgrid (r1,c1) sampai (r2,c2)</span>
+<span class="kw">auto</span> <span class="fn">qgrid</span> = [&](<span class="ty">int</span> r1,<span class="ty">int</span> c1,<span class="ty">int</span> r2,<span class="ty">int</span> c2) {
+    <span class="kw">return</span> pre2[r2][c2]-pre2[r1-<span class="nm">1</span>][c2]-pre2[r2][c1-<span class="nm">1</span>]+pre2[r1-<span class="nm">1</span>][c1-<span class="nm">1</span>];
+};</div>
+  </div>
+
+  <div class="sec-head">Modular Arithmetic & Fast Power</div>
+  <div class="code-block">
+    <div class="code-head">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-filename">modular.cpp</span>
+    </div>
+    <div class="code-body"><span class="kw">const</span> ll MOD = <span class="nm">1e9</span>+<span class="nm">7</span>;
+
+ll <span class="fn">pw</span>(ll a, ll b, ll m = MOD) {
+    ll res = <span class="nm">1</span>; a %= m;
+    <span class="kw">while</span> (b &gt; <span class="nm">0</span>) {
+        <span class="kw">if</span> (b & <span class="nm">1</span>) res = res * a % m;
+        a = a * a % m; b &gt;&gt;= <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> res;
+}
+ll <span class="fn">inv</span>(ll a) { <span class="kw">return</span> <span class="fn">pw</span>(a, MOD-<span class="nm">2</span>); } <span class="cm">// inverse modular</span>
+
+<span class="cm">// Aturan operasi modular</span>
+ll add = (a + b) % MOD;
+ll sub = (a - b + MOD) % MOD;  <span class="cm">// +MOD untuk hindari negatif</span>
+ll mul = (a * b) % MOD;         <span class="cm">// pastikan a,b sudah < MOD</span>
+ll div_ = a % MOD * <span class="fn">inv</span>(b) % MOD; <span class="cm">// pembagian modular</span>
+
+<span class="cm">// Faktorial termodulasi (untuk kombinatorik)</span>
+vector&lt;ll&gt; fac(N+<span class="nm">1</span>);
+fac[<span class="nm">0</span>] = <span class="nm">1</span>;
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt;= N; i++) fac[i] = fac[i-<span class="nm">1</span>] * i % MOD;
+ll C(ll n, ll r) { <span class="kw">return</span> fac[n] * <span class="fn">inv</span>(fac[r]) % MOD * <span class="fn">inv</span>(fac[n-r]) % MOD; }</div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(5)">← Graph</button>
+    <button class="nav-btn primary" onclick="gotoChapter(7)">Latihan Soal →</button>
+  </div>
+</div>
+
+<!-- ===== CH 7: QUIZ ===== -->
+<div class="content" id="ch-7">
+  <div class="chapter-eyebrow">Bab 07 · Uji Pemahaman</div>
+  <h1 class="chapter-title">Latihan Soal</h1>
+  <p class="chapter-desc">Uji pemahamanmu dengan soal pilihan ganda. Klik jawaban yang menurutmu benar.</p>
+
+  <div id="quizScore" style="margin-bottom:24px;padding:14px 18px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text2);">
+    Skor: <span id="scoreVal" style="color:var(--green);font-weight:700;">0</span> / <span id="scoreTotal">6</span> soal dijawab
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-card">
+    <div class="quiz-q">1. Apa output dari kode berikut?<br>
+    <code>int x = 1e9 + 7; cout &lt;&lt; x * x;</code></div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q1')">1000000000000000049</div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q1')">Nilai tidak terdefinisi / overflow</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q1')">1000000014000000049</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q1')">0</div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q1"></div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-card">
+    <div class="quiz-q">2. Untuk n = 200.000, algoritma dengan kompleksitas mana yang PASTI TLE (>2 detik)?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q2')">O(n log n)</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q2')">O(n √n)</div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q2')">O(n²)</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q2')">O(n)</div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q2"></div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-card">
+    <div class="quiz-q">3. Apa fungsi dari baris <code>cin.tie(NULL)</code>?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q3')">Menghentikan program jika input kosong</div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q3')">Memutus sinkronisasi antara cin dan cout agar lebih cepat</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q3')">Menggantikan scanf dengan cin</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q3')">Mereset buffer output</div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q3"></div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-card">
+    <div class="quiz-q">4. Di BFS, struktur data apa yang digunakan?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q4')">stack (LIFO)</div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q4')">queue (FIFO)</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q4')">priority_queue (min-heap)</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q4')">deque</div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q4"></div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-card">
+    <div class="quiz-q">5. Mana cara yang BENAR untuk menghapus satu elemen <code>x</code> dari <code>multiset</code>?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q5')"><code>ms.erase(x)</code></div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q5')"><code>ms.erase(ms.find(x))</code></div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q5')"><code>ms.remove(x)</code></div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q5')"><code>ms.pop(x)</code></div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q5"></div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="quiz-card">
+    <div class="quiz-q">6. Pada Dijkstra, kenapa kita perlu baris <code>if (du > d[u]) continue;</code>?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,false,'Q6')">Mencegah infinite loop pada graf negatif</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q6')">Mengoptimalkan penggunaan memori</div>
+      <div class="quiz-opt" onclick="answer(this,true,'Q6')">Skip node yang jaraknya sudah diperbarui (stale entry di priority_queue)</div>
+      <div class="quiz-opt" onclick="answer(this,false,'Q6')">Tidak perlu — baris ini opsional</div>
+    </div>
+    <div class="quiz-feedback" id="fb-Q6"></div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-btn" onclick="gotoChapter(6)">← Dynamic Programming</button>
+    <button class="nav-btn primary" onclick="gotoChapter(0)">Kembali ke Beranda</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const TOTAL = 7;
+const done = new Set();
+let quizScore = 0;
+const answered = {};
+const feedback = {
+  'Q1': 'Benar! int hanya mampu menampung ~2×10⁹. Hasil x*x overflow. Gunakan (ll)x*x atau deklarasi x sebagai long long.',
+  'Q2': 'Benar! n² = 4×10¹⁰ operasi — jauh di atas batas ~10⁸/detik. Perlu solusi O(n log n) atau lebih baik.',
+  'Q3': 'Benar! cin.tie(NULL) memutus ikatan antara cin dan cout sehingga cin tidak perlu flush cout setiap kali membaca input.',
+  'Q4': 'Benar! BFS menggunakan queue (FIFO) untuk menjelajahi node level demi level, menjamin jarak terpendek pada graf tak berbobot.',
+  'Q5': 'Benar! ms.erase(x) akan menghapus SEMUA elemen x. Untuk menghapus hanya satu, gunakan ms.erase(ms.find(x)).',
+  'Q6': 'Benar! Priority queue bisa memiliki entri lama (stale) untuk node yang sudah diproses. Skip entri ini untuk efisiensi.'
+};
+
+function answer(el, correct, qid) {
+  if (answered[qid]) return;
+  answered[qid] = true;
+
+  const opts = el.parentElement.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  el.classList.add(correct ? 'correct' : 'wrong');
+
+  if (correct) {
+    quizScore++;
+    document.getElementById('scoreVal').textContent = quizScore;
+  }
+
+  const fb = document.getElementById('fb-' + qid);
+  fb.textContent = (correct ? '✓ ' : '✗ ') + feedback[qid];
+  fb.className = 'quiz-feedback ' + (correct ? 'ok' : 'err');
+  document.getElementById('scoreTotal').textContent = Object.keys(answered).length;
+}
+
+function gotoChapter(idx) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('ch-' + idx).classList.add('active');
+  document.getElementById('nav-' + idx).classList.add('active');
+
+  if (idx > 0) done.add(idx);
+  updateProgress();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function updateProgress() {
+  const pct = (done.size / (TOTAL - 1)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = done.size + '/' + (TOTAL-1);
+  const levels = ['Pemula','Pemula','Dasar','Menengah','Menengah','Mahir','Mahir','Expert'];
+  document.getElementById('lvlBadge').textContent = levels[done.size] || 'Expert';
+}
+</script>
+</body>
+</html>
